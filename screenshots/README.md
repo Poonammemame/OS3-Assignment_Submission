@@ -1,9 +1,9 @@
 # Application Screenshots
 
-Place your screenshots or short demo recordings here before final submission:
-- `01-register-login.png` — Registration & Sign In screen
-- `02-dashboard.png` — Task dashboard with summary cards & task list
-- `03-create-edit-modal.png` — Create / Edit task modal with validation
-- `04-filter-search.png` — Filtered & sorted task results
-- `05-delete-confirm.png` — Delete confirmation dialog
-- `06-mobile-view.png` — Responsive mobile screen layout
+1. `01-register.png` — Create Account screen
+2. `02-login.png` — Sign In screen
+3. `03-dashboard.jpg` — TaskPulse Dashboard with summary cards, search, filters, and task list
+4. `04-create-task.jpg` — Create New Task modal
+5. `05-task-details.jpg` — Task Details modal
+6. `06-edit-task.jpg` — Edit Task modal
+7. `07-delete-confirm.jpg` — Delete Task confirmation modal

@@ -16,7 +16,8 @@ A full-stack daily task management web application built with **Java 21**, **Spr
 8. [REST API Reference](#rest-api-reference)
 9. [Running Tests](#running-tests)
 10. [Docker Setup](#docker-setup)
-11. [Review Discussion Notes](#review-discussion-notes)
+11. [Screenshots](#screenshots)
+12. [Review Discussion Notes](#review-discussion-notes)
 
 ---
 
@@ -201,6 +202,23 @@ Run the full application (Spring Boot API + embedded frontend + persistent SQLit
 docker compose up --build
 ```
 Then open **`http://localhost:8080`**.
+
+---
+
+## Screenshots
+
+### 1. Create Account & Sign In
+![Create Account Screen](screenshots/01-register.png)
+![Sign In Screen](screenshots/02-login.png)
+
+### 2. Task Dashboard (Summary Cards, Search & Filters)
+![Task Dashboard](screenshots/03-dashboard.jpg)
+
+### 3. Create, View, Edit & Delete Confirmation
+![Create New Task Modal](screenshots/04-create-task.jpg)
+![Task Details Modal](screenshots/05-task-details.jpg)
+![Edit Task Modal](screenshots/06-edit-task.jpg)
+![Delete Confirmation Modal](screenshots/07-delete-confirm.jpg)
 
 ---
 
