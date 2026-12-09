@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskPulse — Daily Task Manager</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Auth Screen (Sign In / Register) -->
+  <section id="auth-screen" class="auth-screen hidden" aria-label="Authentication">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true">✓</div>
+        <div>
+          <h1>TaskPulse</h1>
+          <p class="subtitle">Organize daily tasks &amp; track progress</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">
+          Sign In
+        </button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email <span class="required">*</span></label>
+          <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <span id="err-login-email" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password <span class="required">*</span></label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+          <span id="err-login-password" class="field-error"></span>
+        </div>
+
+        <div id="login-success-banner" class="form-alert form-alert-success hidden" role="status"></div>
+        <div id="login-general-error" class="form-alert hidden" role="alert"></div>
+
+        <button id="btn-login-submit" class="btn btn-primary btn-block" type="submit">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" novalidate>
+        <div class="form-group">
+          <label for="reg-name">Full Name <span class="required">*</span></label>
+          <input id="reg-name" type="text" autocomplete="name" maxlength="100" placeholder="Jane Doe" required />
+          <span id="err-reg-name" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email <span class="required">*</span></label>
+          <input id="reg-email" type="email" autocomplete="email" maxlength="150" placeholder="you@example.com" required />
+          <span id="err-reg-email" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password <span class="required">*</span></label>
+          <input id="reg-password" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required />
+          <span id="err-reg-password" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirm">Confirm Password <span class="required">*</span></label>
+          <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" required />
+          <span id="err-reg-confirm" class="field-error"></span>
+        </div>
+
+        <div id="reg-general-error" class="form-alert hidden" role="alert"></div>
+
+        <button id="btn-reg-submit" class="btn btn-primary btn-block" type="submit">
+          Create Account
+        </button>
+      </form>
+
+      <p class="auth-hint">New accounts automatically receive 4 sample tasks to get started.</p>
+    </div>
+  </section>
+
+  <!-- Main Workspace Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">✓</div>
+          <div>
+            <h1>TaskPulse</h1>
+            <p class="subtitle">Daily Task Manager</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="api-status-pill" class="status-pill status-checking" title="Backend API status">API: Checking...</span>
+          <span id="user-display" class="user-pill"></span>
+          <button id="btn-new-task" class="btn btn-primary" type="button">
+            + New Task
+          </button>
+          <button id="btn-logout" class="btn btn-secondary" type="button">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Summary Metrics -->
+      <section class="stats-grid" aria-label="Task summary">
+        <button class="stat-card stat-btn" type="button" data-filter-status="">
+          <span class="stat-label">Total Tasks</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </button>
+        <button class="stat-card stat-btn" type="button" data-filter-status="todo">
+          <span class="stat-label">To Do</span>
+          <strong id="stat-todo" class="stat-value text-slate">0</strong>
+        </button>
+        <button class="stat-card stat-btn" type="button" data-filter-status="in_progress">
+          <span class="stat-label">In Progress</span>
+          <strong id="stat-progress" class="stat-value text-blue">0</strong>
+        </button>
+        <button class="stat-card stat-btn" type="button" data-filter-status="done">
+          <span class="stat-label">Completed</span>
+          <strong id="stat-done" class="stat-value text-green">0</strong>
+        </button>
+        <div class="stat-card">
+          <span class="stat-label">Overdue</span>
+          <strong id="stat-overdue" class="stat-value text-red">0</strong>
+        </div>
+      </section>
+
+      <!-- Search, Filters & Sort -->
+      <section class="filters-card" aria-label="Filter and sort tasks">
+        <div class="filters-row">
+          <div class="filter-group filter-search">
+            <label for="search-input">Search by title</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search tasks by title..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-status">Status</label>
+            <select id="filter-status">
+              <option value="">All Statuses</option>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-priority">Priority</label>
+            <select id="filter-priority">
+              <option value="">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-by">Sort by</label>
+            <select id="sort-by">
+              <option value="created_at">Created Date</option>
+              <option value="due_date">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="title">Title</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-order">Order</label>
+            <select id="sort-order">
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button id="btn-reset-filters" class="btn btn-secondary" type="button">
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Task List Section -->
+      <section class="tasks-section" aria-label="Task list">
+        <div id="loading-state" class="state-box hidden" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading your tasks...</p>
+        </div>
+
+        <div id="error-state" class="state-box state-error hidden" role="alert">
+          <h3>Could not load tasks</h3>
+          <p id="error-message">Something went wrong while connecting to the server.</p>
+          <button id="btn-retry" class="btn btn-primary" type="button">Retry</button>
+        </div>
+
+        <div id="empty-state" class="state-box hidden">
+          <div class="empty-icon" aria-hidden="true">📋</div>
+          <h3>No matching tasks found</h3>
+          <p>Create a new task or adjust your search and filter criteria.</p>
+          <button id="btn-empty-create" class="btn btn-primary" type="button">
+            + Create Task
+          </button>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+
+        <div id="pagination" class="pagination hidden">
+          <button id="btn-prev-page" class="btn btn-secondary" type="button">Previous</button>
+          <span id="pagination-info" class="pagination-info">Page 1 of 1</span>
+          <button id="btn-next-page" class="btn btn-secondary" type="button">Next</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="task-modal-title">Create New Task</h2>
+        <button id="btn-close-task-modal" class="icon-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+
+      <form id="task-form" novalidate>
+        <input type="hidden" id="task-id" />
+
+        <div class="form-group">
+          <label for="task-title">Title <span class="required">*</span></label>
+          <input id="task-title" type="text" maxlength="200" placeholder="e.g., Prepare sprint review slides" required />
+          <span id="err-title" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" rows="4" maxlength="2000" placeholder="Add helpful details, links, or checklist notes..."></textarea>
+          <span id="err-description" class="field-error"></span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="task-status">Status <span class="required">*</span></label>
+            <select id="task-status" required>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+            <span id="err-status" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="task-priority">Priority <span class="required">*</span></label>
+            <select id="task-priority" required>
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+            <span id="err-priority" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="task-due-date">Due Date</label>
+            <div class="date-input-row">
+              <input id="task-due-date" type="date" />
+              <button id="btn-clear-date" class="btn btn-secondary btn-sm" type="button" title="Clear due date">Clear</button>
+            </div>
+            <span id="err-due-date" class="field-error"></span>
+          </div>
+        </div>
+
+        <div id="form-general-error" class="form-alert hidden" role="alert"></div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-task" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btn-save-task" class="btn btn-primary" type="submit">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Details Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detail-title">Task Details</h2>
+        <button id="btn-close-detail-modal" class="icon-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="detail-body">
+        <div id="detail-badges" class="badges-row"></div>
+        <div class="detail-section">
+          <h4>Description</h4>
+          <p id="detail-description" class="detail-description"></p>
+        </div>
+        <div class="detail-meta">
+          <div><strong>Due Date:</strong> <span id="detail-due-date">—</span></div>
+          <div><strong>Created:</strong> <span id="detail-created-at">—</span></div>
+          <div><strong>Last Updated:</strong> <span id="detail-updated-at">—</span></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-detail-close" class="btn btn-secondary" type="button">Close</button>
+        <button id="btn-detail-edit" class="btn btn-primary" type="button">Edit Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Delete Task</h2>
+        <button id="btn-close-delete-modal" class="icon-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+      <div class="delete-body">
+        <p>Are you sure you want to permanently delete <strong id="delete-task-name">this task</strong>?</p>
+        <p class="muted-note">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-delete" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="btn-confirm-delete" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

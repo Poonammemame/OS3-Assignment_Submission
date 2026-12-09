@@ -1,0 +1,13 @@
+{
+  "name": "task-manager-frontend",
+  "version": "1.0.0",
+  "description": "TaskPulse Frontend UI (Vanilla HTML5/CSS3/JS) for Eclipse",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

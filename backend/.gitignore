@@ -1,0 +1,21 @@
+# Maven / Java / STS
+target/
+*.jar
+*.war
+*.class
+.classpath.bak
+.metadata/
+bin/
+
+# Local SQLite DB & Env secrets
+data/
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+
+# OS / Logs
+.DS_Store
+Thumbs.db
+*.log
